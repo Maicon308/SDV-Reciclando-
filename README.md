@@ -1,0 +1,133 @@
+# SDV Reciclando
+
+Site institucional e blog da SDV Reciclando, de Porto Alegre. React, TypeScript, Tailwind CSS, Django e PostgreSQL, com fotografias reais, arquivo editorial e gestão protegida por autenticação em duas etapas.
+
+## O que está pronto
+
+- Início, história com linha do tempo, quatro projetos e páginas individuais.
+- Rede: MNCR, ANCAT, Expo Favela, AVESOL, UFRGS e IFRS, com o contexto documentado de cada conexão.
+- Blog com sete registros iniciais, busca, filtros e páginas completas.
+- Galeria com ampliação, navegação por teclado e créditos.
+- Apoio, perguntas frequentes e contato que prepara uma mensagem para o WhatsApp.
+- Painel `/gestao/`: criar, editar, agendar e arquivar publicações; enviar fotos; registrar descrições acessíveis, créditos e autorização de uso.
+- Histórico das edições, grupo de editoras e separação das permissões administrativas.
+- Arquivo estático identificado quando o backend está temporariamente indisponível.
+- Contêineres de produção com PostgreSQL, Gunicorn e Caddy para HTTPS.
+
+## Abrir neste computador
+
+O ambiente local foi preparado em `C:\Projetos\SDV Reciclagem`. As portas exclusivas deste projeto são **5186** para o site, **8765** para Django e **15432** para PostgreSQL.
+
+```powershell
+.\scripts\dev.ps1
+```
+
+Abra <http://127.0.0.1:5186>. A entrada da equipe fica em <http://127.0.0.1:5186/acesso>.
+
+A conta de desenvolvimento está em `.local/ACESSO-LOCAL.txt`, ignorado pelo Git. A senha foi gerada aleatoriamente. No primeiro acesso, cadastre seu aplicativo autenticador e guarde os códigos de recuperação. Nenhuma conta de produção é criada automaticamente.
+
+Para parar os processos locais deste projeto:
+
+```powershell
+.\scripts\stop.ps1
+```
+
+## Preparar um novo ambiente
+
+Requisitos: Node.js 24 ou superior, Python 3.13 e PostgreSQL 18. Docker é uma alternativa para a implantação completa.
+
+```powershell
+npm ci
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+python scripts/setup_local.py
+```
+
+O script de configuração inicial cria uma chave aleatória e usa SQLite para uma prévia rápida. Para usar PostgreSQL no Windows sem instalar serviço ou alterar o sistema:
+
+```powershell
+npm install --prefix .local/postgres-tools @embedded-postgres/windows-x64@18.7.0-beta.19 --ignore-scripts
+.\.venv\Scripts\python.exe scripts/local_postgres.py start
+```
+
+Os binários do PostgreSQL ficam em `.local`, e o servidor escuta exclusivamente em `127.0.0.1:15432`, com autenticação SCRAM. O sufixo `beta.19` identifica a distribuição npm; os binários são do PostgreSQL 18.7. Para usar uma instalação própria, configure os campos `POSTGRES_*` no `.env`. Em Linux, use PostgreSQL do sistema ou Docker.
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py migrate
+.\.venv\Scripts\python.exe backend/manage.py seed_content
+.\.venv\Scripts\python.exe backend/manage.py collectstatic --noinput
+.\.venv\Scripts\python.exe backend/manage.py bootstrap_local_admin
+.\scripts\dev.ps1
+```
+
+`seed_content` não duplica registros nem sobrescreve edições da equipe. `bootstrap_local_admin` funciona apenas com `DEBUG=true`.
+
+Para executar manualmente, em dois terminais:
+
+```powershell
+.\.venv\Scripts\python.exe backend/manage.py runserver 127.0.0.1:8765
+```
+
+```powershell
+npm run dev
+```
+
+## Publicar e administrar o blog
+
+Veja [o guia da equipe](docs/GUIA-EDITORIAL.md). As editoras devem ser usuárias ativas, com acesso à equipe e pertencentes ao grupo **Editoras SDV**, sem privilégio de superusuária. A pessoa administradora cria essas contas em `/gestao/`.
+
+As publicações só ficam públicas quando marcadas como publicadas e com data igual ou anterior ao momento atual. Para retirar uma notícia, use **Arquivada**. Fotos novas precisam de crédito, texto alternativo e confirmação de autorização.
+
+## Segurança
+
+- Django LTS 5.2.20 e dependências fixadas; atualizações semanais propostas pelo Dependabot.
+- Segundo fator TOTP obrigatório para todas as páginas do painel, incluindo administradores.
+- Senhas com Argon2 e validação mínima de 14 caracteres.
+- Bloqueio de autenticação após cinco falhas por combinação de conta e IP, com intervalo de 30 minutos.
+- Proteção CSRF, cookies HttpOnly/SameSite, expiração de sessão, HTTPS e HSTS na produção.
+- CSP, proteção contra enquadramento, `nosniff` e políticas restritivas de recursos do navegador.
+- API pública somente de leitura; nenhuma exposição de responsáveis internos, rascunhos ou registros de segurança.
+- Fotos limitadas a 5 MB e 20 megapixels; validação de conteúdo real e conversão para WebP com remoção de EXIF/GPS.
+- Sem HTML arbitrário nas publicações. React apresenta o texto com escape.
+- PostgreSQL sem porta exposta no Docker; backend sem privilégios de root e com sistema de arquivos somente para leitura.
+- Segredos, banco local, arquivos de acesso e uploads fora do Git.
+
+Essas medidas são verificadas por testes e checagens de configuração; não substituem manutenção, backups ou monitoramento do ambiente publicado. Consulte [a operação de produção](docs/DEPLOY.md).
+
+## Verificações
+
+```powershell
+npm run build
+.\.venv\Scripts\python.exe backend/manage.py test journal --settings=config.test_settings
+npx playwright install chromium
+npm run test:e2e
+npm audit --audit-level=high
+.\.venv\Scripts\python.exe -m pip install pip-audit
+.\.venv\Scripts\python.exe -m pip_audit -r backend/requirements.txt
+```
+
+Os testes de backend usam o banco configurado, criando e removendo apenas o banco de testes do Django. Os testes de navegação cobrem desktop e celular. A pipeline GitHub Actions executa as verificações com PostgreSQL 18.
+
+## Conteúdo e identidade
+
+Veja [as fontes e os créditos](docs/FONTES.md), também disponíveis em `/fontes`. O conteúdo inicial é uma seleção pesquisada de registros públicos, com sínteses originais, sem reprodução integral das reportagens. Datas antigas não são apresentadas como campanhas vigentes. As conexões com entidades não são apresentadas como patrocínios contratados.
+
+**Pendência de identidade:** o link de Facebook fornecido não disponibilizou o arquivo original do logo. A assinatura tipográfica é provisória. Substitua o componente `Brand` em `src/components.tsx` quando o original estiver disponível. A paleta rosa, verde e creme foi construída a partir dos registros públicos da SDV.
+
+As fotos são de divulgação e de reportagem, com identificação dos titulares. Créditos não concedem licença: a administração deve confirmar a autorização de republicação antes de disponibilizar o site em um domínio público. Imagens e textos não são cobertos por eventual licença de código.
+
+## Estrutura
+
+```text
+src/                 React, componentes, estilos e conteúdo institucional
+content/posts.json   Arquivo inicial de notícias
+public/images/       Fotografias e identidade
+backend/config/      Configuração Django e cabeçalhos de segurança
+backend/journal/     Blog, API, painel, migrações e testes
+deploy/              Caddy e contêiner do frontend
+scripts/             Inicialização e operação local
+tests/               Testes Playwright
+docs/                Guias editorial, implantação e referências
+```
+
+As branches `main` e `dev` recebem a entrega inicial. O envio ao GitHub publica o código; a publicação em um domínio depende de servidor, DNS e configuração do ambiente.

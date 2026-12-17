@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} · SDV Reciclando{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'sdv-admin.css' %}">{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">SDV <span>RECICLANDO</span></a></div>{% endblock %}
+{% block nav-global %}<a class="sdv-site-link" href="/">Visitar o site ↗</a>{% endblock %}

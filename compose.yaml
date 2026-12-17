@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sdv}
+      POSTGRES_USER: ${POSTGRES_USER:-sdv}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina uma senha exclusiva para o banco}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "false"
+      DATABASE_ENGINE: postgresql
+      POSTGRES_HOST: db
+      TRUST_PROXY: "true"
+      AXES_PROXY_COUNT: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media_data:/app/backend/media
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [internal]
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Defina o dominio de publicacao}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - media_data:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend]
+    networks: [internal, public]
+
+volumes:
+  postgres_data:
+  media_data:
+  caddy_data:
+  caddy_config:
+networks:
+  internal:
+    internal: true
+  public:

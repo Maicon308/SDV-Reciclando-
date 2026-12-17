@@ -1,0 +1,10 @@
+node_modules
+dist
+.venv
+.local
+.research
+backend/staticfiles
+backend/media
+playwright-report
+test-results
+package-lock.json
