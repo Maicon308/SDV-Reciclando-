@@ -10,7 +10,7 @@ from .models import Post
 def serialize_post(post):
     return {
         'slug': post.slug, 'title': post.title, 'excerpt': post.excerpt,
-        'category': post.category, 'body': post.body,
+        'category': post.category, 'body': post.body, 'body_document': post.body_document,
         'published_at': post.published_at.isoformat(),
         'image': post.image.url if post.image else post.archive_image,
         'image_alt': post.image_alt, 'image_credit': post.image_credit,

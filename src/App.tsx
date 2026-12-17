@@ -1,5 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,13 +19,11 @@ import {
   ExternalLink,
   Heart,
   Instagram,
-  LockKeyhole,
   Mail,
   MapPin,
   MessageCircle,
   Recycle,
   Search,
-  ShieldCheck,
   Shirt,
   Sparkles,
   Users,
@@ -25,7 +31,6 @@ import {
 } from 'lucide-react';
 import {
   Accordion,
-  Brand,
   Eyebrow,
   Footer,
   Header,
@@ -46,6 +51,8 @@ import {
   whatsappFor,
 } from './data/content';
 import { getPosts, type Post } from './lib/api';
+import { RichText } from './lib/document';
+const Panel = lazy(() => import('./cms/Panel'));
 
 function Home({ posts }: { posts: Post[] }) {
   return (
@@ -604,7 +611,7 @@ function Article({ posts, loading }: { posts: Post[]; loading: boolean }) {
           <h1>{post.title}</h1>
           <p>{post.excerpt}</p>
           <div className="article-meta">
-            <span>Arquivo editorial · SDV Reciclando</span>
+            <span>Histórias da comunidade · SDV Reciclando</span>
             <time dateTime={post.published_at}>{dateLabel(post.published_at)}</time>
           </div>
         </div>
@@ -613,9 +620,7 @@ function Article({ posts, loading }: { posts: Post[]; loading: boolean }) {
           <figcaption>{post.image_credit}</figcaption>
         </figure>
         <div className="article-body">
-          {post.body.split(/\n\s*\n/).map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          <RichText document={post.body_document} fallback={post.body} />
           {post.source_url && (
             <aside className="article-source">
               <BookOpen size={23} />
@@ -939,48 +944,6 @@ function Contact() {
   );
 }
 
-function Access() {
-  return (
-    <section className="container access-layout">
-      <div className="access-visual">
-        <img src={photos[0].src} alt={photos[0].alt} />
-        <div>
-          <Eyebrow light>ESPAÇO DAS GURIAS</Eyebrow>
-          <h1>
-            As próximas histórias
-            <br />
-            quem conta <em>é você.</em>
-          </h1>
-        </div>
-      </div>
-      <div className="access-content">
-        <Brand />
-        <span className="access-icon">
-          <LockKeyhole size={27} />
-        </span>
-        <h2>Que bom ter você aqui.</h2>
-        <p>
-          Este espaço é reservado à equipe da SDV para escrever notícias, compartilhar fotos e
-          manter a comunidade por perto.
-        </p>
-        <a className="button button-pink" href="/gestao/">
-          Entrar na área restrita <ArrowRight size={18} />
-        </a>
-        <div className="access-security">
-          <ShieldCheck size={20} />
-          <span>Acesso exclusivo para a equipe da SDV.</span>
-        </div>
-        <p className="access-help">
-          Ainda não tem acesso? Fale com a pessoa responsável pela administração do site.
-        </p>
-        <Link className="text-link" to="/">
-          <ArrowLeft size={16} /> Voltar ao site
-        </Link>
-      </div>
-    </section>
-  );
-}
-
 function Sources() {
   return (
     <>
@@ -1131,9 +1094,10 @@ export default function App() {
         if (!abort.signal.aborted) setLoading(false);
       });
     return () => abort.abort();
-  }, [attempt]);
+  }, [attempt, location.pathname]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (location.pathname.startsWith('/painel')) return;
     const titles: Record<string, string> = {
       '/historia': 'Nossa história',
       '/projetos': 'Projetos e ações',
@@ -1151,6 +1115,18 @@ export default function App() {
       : null;
     document.title = `${article?.title || titles[location.pathname] || 'Reciclar transforma vidas'} · SDV Reciclando`;
   }, [location.pathname, posts]);
+  if (location.pathname.startsWith('/painel'))
+    return (
+      <Suspense
+        fallback={
+          <div className="container section" role="status">
+            Abrindo o blog…
+          </div>
+        }
+      >
+        <Panel />
+      </Suspense>
+    );
   return (
     <>
       <Header />
@@ -1171,7 +1147,7 @@ export default function App() {
           <Route path="/galeria" element={<Gallery />} />
           <Route path="/apoie" element={<Support />} />
           <Route path="/contato" element={<Contact />} />
-          <Route path="/acesso" element={<Access />} />
+          <Route path="/acesso" element={<Navigate to="/painel/entrar" replace />} />
           <Route path="/fontes" element={<Sources />} />
           <Route path="/privacidade" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />

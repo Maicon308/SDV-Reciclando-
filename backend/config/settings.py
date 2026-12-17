@@ -83,7 +83,7 @@ AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR') if A
 AXES_SENSITIVE_PARAMETERS = ['username', 'ip_address']
 
 LOGIN_URL = 'two_factor:login' if ADMIN_REQUIRE_2FA else 'admin:login'
-LOGIN_REDIRECT_URL = '/gestao/'
+LOGIN_REDIRECT_URL = '/painel/'
 LOGOUT_REDIRECT_URL = '/'
 # SDVAdminSite enforces the policy itself, including every protected admin view.
 TWO_FACTOR_PATCH_ADMIN = False

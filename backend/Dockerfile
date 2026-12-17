@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt \
     && useradd --create-home --uid 10001 sdv
 COPY backend /app/backend
 COPY content /app/content
+COPY public/images /app/public/images
 RUN DJANGO_DEBUG=true DATABASE_ENGINE=sqlite DJANGO_SECRET_KEY=build-only-static-assets-no-runtime-secret-000000000000000000000000 \
     python backend/manage.py collectstatic --noinput \
     && mkdir -p /app/backend/media \

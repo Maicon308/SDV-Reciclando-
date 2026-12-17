@@ -3,3 +3,5 @@ Allow: /
 Disallow: /gestao/
 Disallow: /account/
 Disallow: /api/
+Disallow: /painel
+Disallow: /acesso

@@ -1,3 +1,5 @@
+import type { RichNode } from './document';
+
 export interface Post {
   slug: string;
   title: string;
@@ -8,6 +10,7 @@ export interface Post {
   image_alt: string;
   image_credit: string;
   body: string;
+  body_document?: RichNode;
   source_name: string;
   source_url: string;
 }

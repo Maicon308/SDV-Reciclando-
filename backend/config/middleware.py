@@ -31,7 +31,7 @@ class SecurityHeadersMiddleware:
             "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
             "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         )
-        if request.path.startswith(('/gestao/', '/account/')):
+        if request.path.startswith(('/gestao/', '/account/', '/api/editor/', '/painel/')):
             response['Cache-Control'] = 'no-store, private'
             response['X-Robots-Tag'] = 'noindex, nofollow'
         return response

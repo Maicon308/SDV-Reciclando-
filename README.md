@@ -9,7 +9,8 @@ Site institucional e blog da SDV Reciclando, de Porto Alegre. React, TypeScript,
 - Blog com sete registros iniciais, busca, filtros e páginas completas.
 - Galeria com ampliação, navegação por teclado e créditos.
 - Apoio, perguntas frequentes e contato que prepara uma mensagem para o WhatsApp.
-- Painel `/gestao/`: criar, editar, agendar e arquivar publicações; enviar fotos; registrar descrições acessíveis, créditos e autorização de uso.
+- Painel próprio em `/painel`, com login, busca, filtros e página exclusiva de escrita, no estilo de um editor de blog.
+- Editor visual com formatação, links, fotos no texto, capa, prévia, rascunhos, agendamento, publicação e arquivamento.
 - Histórico das edições, grupo de editoras e separação das permissões administrativas.
 - Arquivo estático identificado quando o backend está temporariamente indisponível.
 - Contêineres de produção com PostgreSQL, Gunicorn e Caddy para HTTPS.
@@ -22,7 +23,7 @@ O ambiente local foi preparado em `C:\Projetos\SDV Reciclagem`. As portas exclus
 .\scripts\dev.ps1
 ```
 
-Abra <http://127.0.0.1:5186>. A entrada da equipe fica em <http://127.0.0.1:5186/acesso>.
+Abra <http://127.0.0.1:5186>. A entrada da equipe fica em <http://127.0.0.1:5186/painel>. O atalho `/acesso` também abre esse painel.
 
 A conta de desenvolvimento está em `.local/ACESSO-LOCAL.txt`, ignorado pelo Git. O acesso local está configurado para usar apenas login e senha, deixando o cadastro do autenticador para depois. Nenhuma conta de produção é criada automaticamente.
 
@@ -78,6 +79,8 @@ npm run dev
 
 Veja [o guia da equipe](docs/GUIA-EDITORIAL.md). As editoras devem ser usuárias ativas, com acesso à equipe e pertencentes ao grupo **Editoras SDV**, sem privilégio de superusuária. A pessoa administradora cria essas contas em `/gestao/`.
 
+A escrita diária acontece no painel React `/painel`, com editor [Tiptap](https://tiptap.dev/docs/editor/getting-started/install/react). O editor carrega separadamente do site público. O Django mantém autenticação, permissões, validação e persistência no PostgreSQL. A API privada `/api/editor/` exige sessão, CSRF nas alterações e segundo fator quando habilitado. Versões concorrentes são recusadas para evitar perda de texto.
+
 As publicações só ficam públicas quando marcadas como publicadas e com data igual ou anterior ao momento atual. Para retirar uma notícia, use **Arquivada**. Fotos novas precisam de crédito, texto alternativo e confirmação de autorização.
 
 ## Segurança
@@ -90,7 +93,7 @@ As publicações só ficam públicas quando marcadas como publicadas e com data 
 - CSP, proteção contra enquadramento, `nosniff` e políticas restritivas de recursos do navegador.
 - API pública somente de leitura; nenhuma exposição de responsáveis internos, rascunhos ou registros de segurança.
 - Fotos limitadas a 5 MB e 20 megapixels; validação de conteúdo real e conversão para WebP com remoção de EXIF/GPS.
-- Sem HTML arbitrário nas publicações. React apresenta o texto com escape.
+- Texto formatado em documento JSON com esquema limitado e validação no servidor. React renderiza os elementos permitidos, sem HTML arbitrário. Links e imagens também são validados.
 - PostgreSQL sem porta exposta no Docker; backend sem privilégios de root e com sistema de arquivos somente para leitura.
 - Segredos, banco local, arquivos de acesso e uploads fora do Git.
 
@@ -108,7 +111,7 @@ npm audit --audit-level=high
 .\.venv\Scripts\python.exe -m pip_audit -r backend/requirements.txt
 ```
 
-Os testes de backend usam o banco configurado, criando e removendo apenas o banco de testes do Django. Os testes de navegação cobrem desktop e celular. A pipeline GitHub Actions executa as verificações com PostgreSQL 18.
+Os testes de backend usam o banco configurado, criando e removendo apenas o banco de testes do Django. Os testes de navegação cobrem desktop e celular, incluindo login, formatação, fotos, rascunho, agendamento, publicação real, edição e arquivamento. Criam uma conta editorial temporária, com senha aleatória, em banco local de desenvolvimento e removem exclusivamente essa conta e seus registros ao terminar. Para essa suíte, use a prévia local com `DJANGO_REQUIRE_2FA=false`; o segundo fator é coberto nos testes de backend. A pipeline GitHub Actions executa as verificações com PostgreSQL 18.
 
 ## Conteúdo e identidade
 
@@ -122,6 +125,7 @@ As fotos são de divulgação e de reportagem, com identificação dos titulares
 
 ```text
 src/                 React, componentes, estilos e conteúdo institucional
+src/cms/             Painel próprio, login, editor visual e integração com a API privada
 content/posts.json   Arquivo inicial de notícias
 public/images/       Fotografias e identidade
 backend/config/      Configuração Django e cabeçalhos de segurança

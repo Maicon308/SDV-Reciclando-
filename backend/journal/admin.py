@@ -32,6 +32,8 @@ class PostAdmin(admin.ModelAdmin):
             PostRevision.objects.create(post=old, editor=request.user, snapshot=snapshot)
         if not obj.author_id:
             obj.author = request.user
+        if 'body' in form.changed_data:
+            obj.body_document = {}
         super().save_model(request, obj, form, change)
 
     def has_delete_permission(self, request, obj=None):

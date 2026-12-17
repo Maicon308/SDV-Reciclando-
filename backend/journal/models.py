@@ -30,6 +30,7 @@ class Post(models.Model):
         (name, name) for name in ['Na mídia', 'Conquistas', 'Comunidade', 'Projetos', 'Educação', 'Mobilização']
     ])
     body = models.TextField('história', max_length=30000, help_text='Separe os parágrafos com uma linha em branco. O texto é publicado sem HTML.')
+    body_document = models.JSONField('texto formatado', default=dict, blank=True)
     image = models.ImageField('foto de capa', upload_to=image_path, validators=[validate_image], blank=True)
     archive_image = models.CharField('foto do acervo', max_length=250, blank=True, validators=[validate_local_image], help_text='Arquivo local em /images/. Use a foto de capa para enviar novas imagens.')
     image_alt = models.CharField('descrição da imagem', max_length=250, help_text='Descreva o que aparece na foto para pessoas que usam leitores de tela.')
@@ -76,6 +77,25 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         return f'/blog/{self.slug}'
+
+class EditorialImage(models.Model):
+    """Photos inserted into the visual editor; filenames are generated server-side."""
+    image = models.ImageField(upload_to=image_path, validators=[validate_image])
+    alt = models.CharField(max_length=250)
+    credit = models.CharField(max_length=250)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if self.image and not self.image._committed:
+            validate_image(self.image)
+            with Image.open(self.image) as original:
+                normalized = ImageOps.exif_transpose(original).convert('RGB')
+                normalized.thumbnail((2000, 2000))
+                output = BytesIO()
+                normalized.save(output, 'WEBP', quality=85)
+            self.image.save(f'{uuid.uuid4().hex}.webp', ContentFile(output.getvalue()), save=False)
+        super().save(*args, **kwargs)
 
 class PostRevision(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='revisions', verbose_name='publicação')

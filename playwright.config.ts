@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './tests/global-setup.ts',
   fullyParallel: true,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
@@ -25,6 +26,7 @@ export default defineConfig({
       url: 'http://127.0.0.1:8765/api/health/',
       reuseExistingServer: !process.env.CI,
       timeout: 30000,
+      env: { DJANGO_REQUIRE_2FA: 'false' },
     },
     { command: 'npm run dev', url: 'http://127.0.0.1:5186', reuseExistingServer: !process.env.CI },
   ],

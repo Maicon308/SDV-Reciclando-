@@ -91,14 +91,14 @@ test('contact prepares correct WhatsApp message without submitting visitor data'
   expect(posts).toEqual([]);
 });
 
-test('restricted area redirects to the real login and never exposes the editor', async ({
-  page,
-}) => {
+test('restricted area opens the custom login and never exposes the editor', async ({ page }) => {
   await page.goto('/acesso');
-  await page.getByRole('link', { name: 'Entrar na área restrita' }).click();
-  await expect(page).toHaveURL(/(?:account|gestao)\/login/);
+  await expect(page).toHaveURL('/painel/entrar');
+  await expect(page.getByRole('button', { name: 'Entrar no meu blog' })).toBeVisible();
   await expect(page.locator('input[type="password"]')).toBeVisible();
-  await expect(page.locator('input[name="csrfmiddlewaretoken"]')).toHaveCount(1);
+  const session = await (await page.request.get('/api/editor/session/')).json();
+  expect(session.authenticated).toBeFalsy();
+  expect(session.csrf_token).toBeTruthy();
 });
 
 test('all public routes respond and keep their layout inside the viewport', async ({ page }) => {

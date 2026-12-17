@@ -7,7 +7,7 @@ from two_factor.urls import urlpatterns as tf_urls
 
 from .admin import SDVAdminSite
 
-from journal import views
+from journal import views, editor_views
 
 admin.site.__class__ = SDVAdminSite
 admin.site.site_header = 'SDV Reciclando · Espaço das gurias'
@@ -15,6 +15,12 @@ admin.site.site_title = 'Gestão SDV'
 admin.site.index_title = 'Histórias que continuam circulando'
 
 urlpatterns = [
+    path('api/editor/session/', editor_views.session),
+    path('api/editor/login/', editor_views.sign_in),
+    path('api/editor/logout/', editor_views.sign_out),
+    path('api/editor/posts/', editor_views.publications),
+    path('api/editor/posts/<int:pk>/', editor_views.publication),
+    path('api/editor/images/', editor_views.upload_image),
     path('', include(tf_urls)),
     path('account/logout/', LogoutView.as_view(), name='logout'),
     path('gestao/', admin.site.urls),

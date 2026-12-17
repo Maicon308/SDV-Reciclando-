@@ -1,51 +1,48 @@
 # Guia da equipe SDV
 
-## Primeiro acesso
+## Entrar no nosso blog
 
-Na prévia local atual, basta entrar com login e senha. O autenticador pode ser configurado depois, quando a administração ativar `DJANGO_REQUIRE_2FA=true` no `.env` e reiniciar o backend. Em produção, a verificação em duas etapas continua obrigatória.
+Abra **Acesso restrito**, no rodapé do site, ou acesse `/painel`. Entre com seu usuário e sua senha. Você verá **Nossas histórias**, com as publicações, rascunhos e matérias agendadas.
 
-Quando a verificação em duas etapas estiver ativa:
+Na prévia deste computador: <http://127.0.0.1:5186/painel>. As credenciais locais ficam em `.local/ACESSO-LOCAL.txt`, fora do Git. O acesso local usa apenas usuário e senha; a configuração do autenticador ficou para depois.
 
-1. Abra **Acesso restrito**, no rodapé do site.
-2. Entre com o usuário e a senha fornecidos pela pessoa administradora.
-3. Cadastre o QR Code em um aplicativo autenticador, como o aplicativo que você já utiliza para suas contas.
-4. Digite o código de seis dígitos para concluir. Sem esse passo, o painel permanece bloqueado.
-5. No perfil de segurança em `/account/two_factor/`, gere códigos de recuperação e guarde-os em um local seguro.
+## Escrever uma história
 
-Cada pessoa deve ter a própria conta. A senha local de demonstração não deve ser reutilizada na produção.
+1. Clique em **Nova publicação**. Uma página exclusiva de escrita será aberta.
+2. Escreva o título e o texto. A barra do editor permite negrito, itálico, sublinhado, títulos de seção, subtítulos, listas, citações e links. Use desfazer/refazer quando precisar.
+3. Para inserir uma fotografia no texto, posicione o cursor e clique no ícone **Inserir foto no texto**. Informe a descrição e o crédito da foto, confirme a autorização e envie.
+4. Ao lado do texto, escolha a categoria e escreva um resumo curto. Esse resumo aparece no cartão da matéria no blog.
+5. Escolha uma **Foto de capa**: envie do computador ou abra **Ou escolha uma foto do acervo**. Informe a descrição acessível e o crédito. Para fotos novas, confirme a autorização de publicação.
+6. Em **Link e fonte da história**, você pode informar o veículo e o link HTTPS de uma matéria externa. O endereço da publicação é gerado a partir do título no primeiro salvamento; evite mudá-lo depois de divulgar o link.
+7. Clique em **Prévia** para ver a composição da matéria, sem publicá-la.
 
-## Escrever uma notícia
+Fotos aceitas: JPG, PNG ou WebP, até 5 MB e 20 megapixels. O sistema otimiza as imagens e remove metadados EXIF/GPS. Fotos enviadas podem ser acessadas por quem possuir o endereço do arquivo; use apenas fotografias destinadas à divulgação, mesmo em rascunhos.
 
-Em **Blog e histórias → Publicações → Adicionar**:
+## Salvar e publicar
 
-- Escreva o título. O endereço é sugerido automaticamente; prefira não alterá-lo depois da publicação.
-- Escolha a categoria e faça um resumo curto.
-- Escreva a história no campo de texto. Uma linha em branco separa os parágrafos.
-- Envie a foto de capa em JPG, PNG ou WebP, até 5 MB. A imagem será otimizada e terá os metadados removidos.
-- Descreva a imagem para quem usa leitor de tela e informe o nome de quem fez a fotografia.
-- Confirme que pode publicar aquela imagem. Imagens de crianças e de ações sensíveis merecem autorização e cuidado editorial específicos.
-- Se o texto comenta uma matéria externa, informe o veículo e o link HTTPS.
+- **Salvar rascunho:** guarda o trabalho no banco de dados para continuar depois. Pode salvar uma ideia ainda incompleta. Ela não aparece no blog público. O salvamento é manual; confira o aviso de confirmação antes de fechar a página.
+- **Publicar:** coloca a matéria no site. Título, texto, resumo, capa, descrição e crédito precisam estar preenchidos. Depois, clique em **Ver no site**.
+- **Agendar para outro dia:** marque a opção e escolha data e horário, no fuso do seu dispositivo. Clique em **Agendar**. A matéria aparece a partir desse momento, sem precisar deixar o editor aberto.
+- **Atualizar no site / Salvar alterações:** em uma matéria já publicada, salva as mudanças e atualiza a versão pública.
+- **Mover para rascunho:** retira a matéria do site e permite continuar editando.
+- **Arquivar publicação:** retira a história do blog e a mantém na aba **Arquivadas**. Você pode abri-la e publicá-la novamente.
 
-O campo **Foto do acervo** aceita os caminhos existentes em `/images/`. Ele permite reutilizar o acervo inicial sem enviar a imagem novamente.
+A lista pública é atualizada ao abrir ou navegar no site. Uma aba que permaneceu aberta pode precisar ser recarregada.
 
-## Salvar, publicar, agendar e retirar
+## Encontrar e editar
 
-**Rascunho:** salva o trabalho para continuar depois. Não aparece na API nem no site.
+Na página **Publicações**, use a busca pelo título ou resumo e as abas **Todas**, **Publicadas**, **Rascunhos**, **Agendadas** e **Arquivadas**. Clique no título ou em **Editar** para abrir a história.
 
-**Publicada / agendada:** com data passada ou atual, aparece no blog. Com data futura, aparece quando chegar o horário, no fuso de São Paulo. Não é necessário deixar o navegador aberto nem executar um agendador adicional.
+Cada alteração salva registra a versão anterior. Se outra pessoa ou aba salvar a mesma publicação enquanto você escreve, o sistema impede que uma versão sobrescreva a outra sem aviso. Copie seu texto antes de recarregar e confira a versão mais recente. A administração pode consultar o histórico técnico em `/gestao/`.
 
-**Arquivada:** retira a história do site e preserva o registro no painel.
+As editoras não apagam publicações definitivamente. Contas e permissões são administradas pela pessoa responsável em `/gestao/`. A escrita e a publicação do dia a dia acontecem no novo `/painel`.
 
-As editoras podem arquivar, mas não apagar definitivamente. Cada alteração salva registra a versão anterior no histórico. A restauração a partir desse histórico é feita pela pessoa administradora.
+## Segurança do acesso
 
-Depois de publicar, abra **Ver no site** para conferir. A lista pública é atualizada ao abrir ou recarregar o site.
+O autenticador poderá ser ativado depois com `DJANGO_REQUIRE_2FA=true` no `.env` e reinício do backend. Quando ativo, a entrada solicita a verificação antes de liberar as histórias. Quem ainda não possui um dispositivo cadastrado recebe o fluxo de configuração. Guarde os códigos de recuperação disponíveis em `/account/two_factor/`. Em produção, o segundo fator continua obrigatório.
+
+Cada pessoa deve ter a própria conta. Após cinco tentativas incorretas, aquela combinação de conta e IP fica bloqueada por 30 minutos. O site não envia senhas por e-mail e não possui cadastro público de usuárias. Use **Sair da conta**, na barra lateral, ao terminar.
 
 ## Notícias do arquivo
 
 Os sete textos iniciais são sínteses de fontes públicas. A data indica o período do registro. Não transforme pedidos antigos de doação em campanhas atuais sem confirmar com a equipe. A notícia da Expo Favela registra a condição de finalista, sem atribuir à SDV o prêmio nacional.
-
-## Se não conseguir entrar
-
-Após cinco tentativas incorretas, o acesso daquela conta e IP fica bloqueado por 30 minutos. Aguarde ou contate a administração. Perdeu o autenticador? Use um código de recuperação. A pessoa administradora deve verificar sua identidade antes de redefinir o segundo fator.
-
-O site não envia senhas por e-mail e não possui registro público de usuárias. Contas são administradas pela equipe responsável.
