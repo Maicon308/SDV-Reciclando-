@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate, get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import Client, RequestFactory, TestCase
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django_otp import DEVICE_ID_SESSION_KEY
@@ -158,6 +158,52 @@ class AuthenticationTests(TestCase):
         self.assertTrue(user.has_perm('journal.change_post'))
         self.assertFalse(user.has_perm('journal.delete_post'))
         self.assertFalse(user.has_perm('auth.add_user'))
+
+@override_settings(ADMIN_REQUIRE_2FA=False)
+class LocalPasswordAccessTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_superuser('local-editor', password='Local-test-password-43!')
+
+    def test_password_login_opens_the_panel_without_enrollment(self):
+        client = Client(enforce_csrf_checks=True)
+        response = client.get('/gestao/login/')
+        token = response.context['csrf_token']
+        response = client.post('/gestao/login/', {
+            'username': self.user.username, 'password': 'Local-test-password-43!',
+            'csrfmiddlewaretoken': token, 'next': '/gestao/',
+        }, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.request['PATH_INFO'], '/gestao/')
+        self.assertContains(response, 'Histórias que continuam circulando')
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertFalse(TOTPDevice.objects.filter(user=self.user).exists())
+
+    def test_anonymous_and_nonstaff_users_cannot_access_the_panel(self):
+        self.assertEqual(self.client.get('/gestao/').status_code, 302)
+        visitor = get_user_model().objects.create_user('local-visitor')
+        self.client.force_login(visitor)
+        self.assertEqual(self.client.get('/gestao/').status_code, 302)
+
+    def test_password_login_still_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        response = client.post('/gestao/login/', {'username': self.user.username, 'password': 'Local-test-password-43!'})
+        self.assertEqual(response.status_code, 403)
+
+    def test_old_two_factor_links_follow_the_local_mode(self):
+        self.client.force_login(self.user)
+        for path in ['/account/login/', '/account/two_factor/setup/']:
+            self.assertRedirects(self.client.get(path), '/gestao/')
+
+    def test_reenabling_two_factor_blocks_password_only_session(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get('/gestao/').status_code, 200)
+        with override_settings(ADMIN_REQUIRE_2FA=True):
+            self.assertEqual(self.client.get('/gestao/').status_code, 302)
+            self.assertRedirects(
+                self.client.get('/gestao/login/'), reverse('two_factor:setup'),
+                fetch_redirect_response=False,
+            )
+
 
 class UploadTests(TestCase):
     def test_disguised_svg_is_rejected(self):

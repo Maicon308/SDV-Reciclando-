@@ -9,6 +9,7 @@ if env.exists():
 else:
     env.write_text(
         'DJANGO_DEBUG=true\n'
+        'DJANGO_REQUIRE_2FA=false\n'
         f'DJANGO_SECRET_KEY={secrets.token_urlsafe(64)}\n'
         'DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver\n'
         'DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:5186,http://127.0.0.1:5186\n'

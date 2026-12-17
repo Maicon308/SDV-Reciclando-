@@ -968,7 +968,7 @@ function Access() {
         </a>
         <div className="access-security">
           <ShieldCheck size={20} />
-          <span>Acesso com senha e verificação em duas etapas.</span>
+          <span>Acesso exclusivo para a equipe da SDV.</span>
         </div>
         <p className="access-help">
           Ainda não tem acesso? Fale com a pessoa responsável pela administração do site.

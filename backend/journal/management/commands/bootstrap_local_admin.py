@@ -18,11 +18,17 @@ class Command(BaseCommand):
         get_user_model().objects.create_superuser(username=username, password=password, email='')
         directory = settings.ROOT_DIR / '.local'
         directory.mkdir(exist_ok=True)
+        instructions = (
+            'No primeiro acesso, configure seu aplicativo autenticador pelo QR Code.\n'
+            'Guarde os códigos de recuperação. A área de gestão só abre após a verificação.\n'
+            if settings.ADMIN_REQUIRE_2FA else
+            'O acesso local usa apenas login e senha por enquanto.\n'
+            'Para configurar o autenticador depois, defina DJANGO_REQUIRE_2FA=true no .env e reinicie o backend.\n'
+        )
         (directory / 'ACESSO-LOCAL.txt').write_text(
             f'ACESSO LOCAL — NÃO COMPARTILHAR NEM ENVIAR AO GIT\n\n'
             f'URL: http://127.0.0.1:5186/acesso\nUsuário: {username}\nSenha: {password}\n\n'
-            'No primeiro acesso, configure seu aplicativo autenticador pelo QR Code.\n'
-            'Guarde os códigos de recuperação. A área de gestão só abre após a verificação.\n'
-            'Esta conta existe apenas no banco de desenvolvimento deste computador.\n', encoding='utf-8',
+            + instructions
+            + 'Esta conta existe apenas no banco de desenvolvimento deste computador.\n', encoding='utf-8',
         )
         self.stdout.write(self.style.SUCCESS('Conta local criada. Consulte .local/ACESSO-LOCAL.txt.'))

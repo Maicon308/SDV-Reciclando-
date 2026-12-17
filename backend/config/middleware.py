@@ -1,3 +1,22 @@
+from django.conf import settings
+from django.shortcuts import redirect
+
+
+class LocalAccountRedirectMiddleware:
+    """Old login/enrollment links follow the active local authentication mode."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if (
+            not settings.ADMIN_REQUIRE_2FA
+            and request.path.startswith('/account/')
+            and request.path != '/account/logout/'
+        ):
+            return redirect('admin:index')
+        return self.get_response(request)
+
+
 class SecurityHeadersMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response

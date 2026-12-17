@@ -1,6 +1,6 @@
 # SDV Reciclando
 
-Site institucional e blog da SDV Reciclando, de Porto Alegre. React, TypeScript, Tailwind CSS, Django e PostgreSQL, com fotografias reais, arquivo editorial e gestão protegida por autenticação em duas etapas.
+Site institucional e blog da SDV Reciclando, de Porto Alegre. React, TypeScript, Tailwind CSS, Django e PostgreSQL, com fotografias reais, arquivo editorial e autenticação em duas etapas disponível para a equipe e obrigatória em produção.
 
 ## O que está pronto
 
@@ -24,7 +24,9 @@ O ambiente local foi preparado em `C:\Projetos\SDV Reciclagem`. As portas exclus
 
 Abra <http://127.0.0.1:5186>. A entrada da equipe fica em <http://127.0.0.1:5186/acesso>.
 
-A conta de desenvolvimento está em `.local/ACESSO-LOCAL.txt`, ignorado pelo Git. A senha foi gerada aleatoriamente. No primeiro acesso, cadastre seu aplicativo autenticador e guarde os códigos de recuperação. Nenhuma conta de produção é criada automaticamente.
+A conta de desenvolvimento está em `.local/ACESSO-LOCAL.txt`, ignorado pelo Git. O acesso local está configurado para usar apenas login e senha, deixando o cadastro do autenticador para depois. Nenhuma conta de produção é criada automaticamente.
+
+Para ativar a verificação em duas etapas depois, altere `DJANGO_REQUIRE_2FA=true` no `.env` e reinicie o backend. No próximo acesso, cadastre o autenticador e guarde os códigos de recuperação. Dispositivos já cadastrados são preservados. A opção de adiar o segundo fator só funciona com `DJANGO_DEBUG=true`; em produção ele permanece obrigatório.
 
 Para parar os processos locais deste projeto:
 
@@ -81,7 +83,7 @@ As publicações só ficam públicas quando marcadas como publicadas e com data 
 ## Segurança
 
 - Django LTS 5.2.20 e dependências fixadas; atualizações semanais propostas pelo Dependabot.
-- Segundo fator TOTP obrigatório para todas as páginas do painel, incluindo administradores.
+- Segundo fator TOTP obrigatório em produção para todas as páginas do painel, incluindo administradores; a prévia local permite adiar a configuração.
 - Senhas com Argon2 e validação mínima de 14 caracteres.
 - Bloqueio de autenticação após cinco falhas por combinação de conta e IP, com intervalo de 30 minutos.
 - Proteção CSRF, cookies HttpOnly/SameSite, expiração de sessão, HTTPS e HSTS na produção.

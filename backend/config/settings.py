@@ -10,6 +10,8 @@ ROOT_DIR = BASE_DIR.parent
 load_dotenv(ROOT_DIR / '.env')
 
 DEBUG = os.getenv('DJANGO_DEBUG', 'false').lower() == 'true'
+# The local preview may postpone enrollment; production always requires 2FA.
+ADMIN_REQUIRE_2FA = not DEBUG or os.getenv('DJANGO_REQUIRE_2FA', 'true').lower() != 'false'
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
 if len(SECRET_KEY) < 50 or SECRET_KEY.startswith('SUBSTITUA'):
     raise ImproperlyConfigured('Configure DJANGO_SECRET_KEY com no mínimo 50 caracteres aleatórios no .env.')
@@ -31,6 +33,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django_otp.middleware.OTPMiddleware',
+    'config.middleware.LocalAccountRedirectMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'axes.middleware.AxesMiddleware',
@@ -79,10 +82,11 @@ AXES_IPWARE_PROXY_COUNT = int(os.getenv('AXES_PROXY_COUNT', '0'))
 AXES_IPWARE_META_PRECEDENCE_ORDER = ('HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR') if AXES_IPWARE_PROXY_COUNT else ('REMOTE_ADDR',)
 AXES_SENSITIVE_PARAMETERS = ['username', 'ip_address']
 
-LOGIN_URL = 'two_factor:login'
+LOGIN_URL = 'two_factor:login' if ADMIN_REQUIRE_2FA else 'admin:login'
 LOGIN_REDIRECT_URL = '/gestao/'
 LOGOUT_REDIRECT_URL = '/'
-TWO_FACTOR_PATCH_ADMIN = True
+# SDVAdminSite enforces the policy itself, including every protected admin view.
+TWO_FACTOR_PATCH_ADMIN = False
 TWO_FACTOR_LOGIN_TIMEOUT = 600
 TWO_FACTOR_TOTP_DIGITS = 6
 OTP_TOTP_ISSUER = 'SDV Reciclando'

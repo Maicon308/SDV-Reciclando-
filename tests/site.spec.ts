@@ -96,7 +96,7 @@ test('restricted area redirects to the real login and never exposes the editor',
 }) => {
   await page.goto('/acesso');
   await page.getByRole('link', { name: 'Entrar na área restrita' }).click();
-  await expect(page).toHaveURL(/account\/login/);
+  await expect(page).toHaveURL(/(?:account|gestao)\/login/);
   await expect(page.locator('input[type="password"]')).toBeVisible();
   await expect(page.locator('input[name="csrfmiddlewaretoken"]')).toHaveCount(1);
 });

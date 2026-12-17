@@ -2,6 +2,10 @@
 
 ## Primeiro acesso
 
+Na prévia local atual, basta entrar com login e senha. O autenticador pode ser configurado depois, quando a administração ativar `DJANGO_REQUIRE_2FA=true` no `.env` e reiniciar o backend. Em produção, a verificação em duas etapas continua obrigatória.
+
+Quando a verificação em duas etapas estiver ativa:
+
 1. Abra **Acesso restrito**, no rodapé do site.
 2. Entre com o usuário e a senha fornecidos pela pessoa administradora.
 3. Cadastre o QR Code em um aplicativo autenticador, como o aplicativo que você já utiliza para suas contas.
