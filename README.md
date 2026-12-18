@@ -19,6 +19,10 @@ Site institucional e blog da SDV Reciclando, de Porto Alegre. React, TypeScript,
 
 O ambiente local foi preparado em `C:\Projetos\SDV Reciclagem`. As portas exclusivas deste projeto são **5186** para o site, **8765** para Django e **15432** para PostgreSQL.
 
+Dê dois cliques em **[INICIAR-SISTEMA.bat](INICIAR-SISTEMA.bat)**, na pasta principal do projeto. Ele inicia o banco local e os servidores, aguarda o sistema ficar pronto e abre o site no navegador. Se o sistema já estiver funcionando, apenas abre o site novamente. Em caso de erro, a janela fica aberta com a mensagem.
+
+Para iniciar pelo PowerShell:
+
 ```powershell
 .\scripts\dev.ps1
 ```
